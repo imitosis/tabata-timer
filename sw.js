@@ -1,6 +1,6 @@
 // Offline-Speicher für den Tabata Timer.
 // Bei Änderungen an den Dateien die Versionsnummer erhöhen.
-const CACHE = 'tabata-v21';
+const CACHE = 'tabata-v22';
 const FILES = ['./', './index.html', './manifest.webmanifest',
   './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png', './gong.mp3', './adventor-regular.woff', './adventor-bold.woff'];
 
