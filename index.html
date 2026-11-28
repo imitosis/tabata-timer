@@ -280,7 +280,7 @@
     if (!ready()) return;
     if (gongBuf) {
       const src = ac.createBufferSource(), g = ac.createGain();
-      src.buffer = gongBuf; src.playbackRate.value = base / 180;   // Pausen-Gong etwas höher
+      src.buffer = gongBuf; src.playbackRate.value = Math.pow(base / 180, 0.3);   // Pausen-Gong etwas höher
       g.gain.value = vol; src.connect(g).connect(out()); src.start(ac.currentTime + start);
       return;
     }

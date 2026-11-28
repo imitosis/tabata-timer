@@ -18,3 +18,5 @@ Ein einfacher, klassischer Tabata-Timer im Browser – ohne Installation, ohne A
 Einfach `index.html` im Browser öffnen – oder über GitHub Pages aufrufen.
 
 Tastatur: **Leertaste** = Pause/Weiter, **Esc** = Stopp, **Enter** = Start.
+
+Gong-Sound: „gong-79191“ von freesound_community (Pixabay), unter der Pixabay-Inhaltslizenz.

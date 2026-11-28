@@ -1,8 +1,8 @@
 // Offline-Speicher für den Tabata Timer.
 // Bei Änderungen an den Dateien die Versionsnummer erhöhen.
-const CACHE = 'tabata-v15';
+const CACHE = 'tabata-v16';
 const FILES = ['./', './index.html', './manifest.webmanifest',
-  './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png'];
+  './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png', './gong.mp3'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
