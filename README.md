@@ -20,3 +20,4 @@ Einfach `index.html` im Browser öffnen – oder über GitHub Pages aufrufen.
 Tastatur: **Leertaste** = Pause/Weiter, **Esc** = Stopp, **Enter** = Start.
 
 Gong-Sound: „gong-79191“ von freesound_community (Pixabay), unter der Pixabay-Inhaltslizenz.
+Schrift: TeX Gyre Adventor (GUST e-foundry), unter der GUST Font License.
