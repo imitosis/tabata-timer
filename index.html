@@ -239,14 +239,22 @@
   const ready = () => ac && soundOn.checked;
 
   // Uhr-Ticken wie eine mechanische Uhr: scharfer Klick + metallisches Nachklingen + kurzer Holzkörper
-  let tickToggle = false, tickOut = null;
+  let tickToggle = false, tickOut = null, tickPost = null;
   function clockTick(sec = 1) {
     if (!ready()) return;
     out();
-    if (!tickOut) { tickOut = ac.createGain(); tickOut.gain.value = 0.42; tickOut.connect(ac.destination); }
+    if (!tickOut) {
+      tickOut = ac.createGain(); tickOut.gain.value = 0.9;
+      const lim = ac.createDynamicsCompressor();          // fängt Spitzen ab, damit es laut, aber sauber klingt
+      lim.threshold.value = -12; lim.knee.value = 0; lim.ratio.value = 20; lim.attack.value = 0.0005; lim.release.value = 0.05;
+      tickPost = ac.createGain(); tickPost.gain.value = 1;   // Lautstärke je Tick NACH der Begrenzung -> Crescendo bleibt erhalten
+      tickOut.connect(lim).connect(tickPost).connect(ac.destination);
+    }
     const t = ac.currentTime, m = tickOut;
     tickToggle = !tickToggle;
-    const v = [1, .5, .22, .09, .035][Math.min(5, Math.max(1, sec)) - 1];   // 5 s: kaum hörbar … 1 s: volle Lautstärke (starkes Crescendo)
+    const vol = [1, .7, .5, .35, .25][Math.min(5, Math.max(1, sec)) - 1];   // 5 s: leise … 1 s: volle Lautstärke
+    tickPost.gain.setValueAtTime(vol, t);
+    const v = 1;
     const k = tickToggle ? 1 : 0.82;                  // „Tick“ etwas heller als „Tack“
     const env = (node, peak, dur) => { const g = ac.createGain();
       g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.0001 + peak * v, t + 0.0015);
@@ -290,7 +298,7 @@
     if (!ready()) return;
     if (gongBuf) {
       const src = ac.createBufferSource(), g = ac.createGain();
-      src.buffer = gongBuf; src.playbackRate.value = Math.pow(base / 180, 0.3);   // Pausen-Gong etwas höher
+      src.buffer = gongBuf; src.playbackRate.value = base / 180;
       g.gain.value = vol; src.connect(g).connect(out()); src.start(ac.currentTime + start);
       return;
     }
@@ -323,13 +331,35 @@
     n.connect(lp).connect(ng).connect(bus); n.start(t); n.stop(t + 0.1);
   }
 
+  // Klangschale: wenige reine Teiltöne, leichte Schwebung, langes weiches Ausklingen
+  function bowl(freq = 520, vol = 1, start = 0, len = 2.6) {
+    if (!ready()) return;
+    const t = ac.currentTime + start, m = out();
+    [[1, 1, 1], [2.71, .45, .7], [5.15, .18, .45]].forEach(([mult, amp, dec]) => {
+      [-1.2, 1.2].forEach(hz => {                     // zwei leicht verstimmte Töne = typisches „Wabern“
+        const o = ac.createOscillator(), g = ac.createGain();
+        o.type = 'sine'; o.frequency.value = freq * mult + hz;
+        const d = len * dec, peak = 0.3 * vol * amp;
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime(peak, t + 0.015);
+        g.gain.setTargetAtTime(0.0001, t + 0.1, d / 4);
+        o.connect(g).connect(m); o.start(t); o.stop(t + d + 0.1);
+      });
+    });
+    const n = ac.createBufferSource(); n.buffer = noiseBuf;          // weicher Anschlag
+    const bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = freq * 2; bp.Q.value = 2;
+    const ng = ac.createGain(); ng.gain.setValueAtTime(0.25 * vol, t); ng.gain.exponentialRampToValueAtTime(0.0001, t + 0.04);
+    n.connect(bp).connect(ng).connect(m); n.start(t); n.stop(t + 0.06);
+  }
+
   const SOUND = {
     tick:    sec => clockTick(sec),                                // Uhr tickt die letzten 5 s, immer lauter
-    work:    () => gong(180, 1),                              // Gong: Belastung beginnt
-    rest:    () => gong(262, 0.75, 0, 3.2),                    // etwas hellerer Gong: Pause
-    setrest: () => gong(160, 0.9, 0, 5),
+    // Beginn der Belastung = Gong · Ende der Belastung (Pause) = Klangschale · Fertig = zwei Klangschalen
+    work:    () => gong(180, 1),
+    rest:    () => bowl(520, 1),
+    setrest: () => bowl(440, 1, 0, 3.2),
     prep:    () => {},
-    done:    () => { gong(180, 1, 0, 4); gong(180, 1, 1.4, 6); },
+    done:    () => { bowl(520, 1, 0, 3); bowl(390, 1, 0.9, 4.5); },
   };
   const vibrate = p => { try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} };
 
